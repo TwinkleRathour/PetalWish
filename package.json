@@ -1,0 +1,15 @@
+{
+  "name": "petalwish",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "PetalWish — Greeting card and invitation maker (React + Express + MongoDB)",
+  "scripts": {
+    "install:client": "npm --prefix client install",
+    "install:server": "npm --prefix server install",
+    "dev:client": "npm --prefix client run dev",
+    "dev:server": "npm --prefix server run dev",
+    "build:client": "npm --prefix client run build",
+    "test:server": "npm --prefix server test"
+  }
+}
