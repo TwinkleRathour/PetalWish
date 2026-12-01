@@ -13,3 +13,7 @@ Thumbs.db
 
 # Files uploaded through the app (multer)
 server/uploads/
+
+# Vercel deployment artifacts & local env overrides
+.vercel/
+*.local
