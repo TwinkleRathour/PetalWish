@@ -92,6 +92,12 @@ describe('auth', () => {
       .send({ currentPassword: 'not-it-123', newPassword: 'brandnew123' });
     assert.equal(wrong.status, 400);
 
+    const same = await api
+      .patch('/api/auth/me/password')
+      .set('Authorization', auth)
+      .send({ currentPassword: password, newPassword: password });
+    assert.equal(same.status, 422);
+
     const res = await api
       .patch('/api/auth/me/password')
       .set('Authorization', auth)
