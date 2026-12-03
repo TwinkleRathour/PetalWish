@@ -4,6 +4,9 @@ import mongoose from 'mongoose';
 // validators: every value that reaches a query has been checked to be a plain string/number.
 mongoose.set('strictQuery', true);
 
+let listenersAttached = false;
+let pendingConnection = null;
+
 export async function connectDB(uri) {
   if (!uri) {
     throw new Error(
@@ -12,15 +15,35 @@ export async function connectDB(uri) {
     );
   }
 
-  mongoose.connection.on('disconnected', () => console.warn('[db] MongoDB disconnected'));
-  mongoose.connection.on('reconnected', () => console.log('[db] MongoDB reconnected'));
-  mongoose.connection.on('error', (err) => console.error('[db] MongoDB error:', err.message));
+  // Reuse an already open connection (helpful across warm serverless invocations)
+  if (mongoose.connection.readyState === 1) {
+    return mongoose.connection;
+  }
+  if (pendingConnection) {
+    return pendingConnection;
+  }
 
-  await mongoose.connect(uri, { serverSelectionTimeoutMS: 10000 });
-  console.log(`[db] Connected to MongoDB (${mongoose.connection.name})`);
-  return mongoose.connection;
+  if (!listenersAttached) {
+    listenersAttached = true;
+    mongoose.connection.on('disconnected', () => console.warn('[db] MongoDB disconnected'));
+    mongoose.connection.on('reconnected', () => console.log('[db] MongoDB reconnected'));
+    mongoose.connection.on('error', (err) => console.error('[db] MongoDB error:', err.message));
+  }
+
+  pendingConnection = mongoose
+    .connect(uri, { serverSelectionTimeoutMS: 10000 })
+    .then(() => {
+      console.log(`[db] Connected to MongoDB (${mongoose.connection.name})`);
+      return mongoose.connection;
+    })
+    .finally(() => {
+      pendingConnection = null;
+    });
+
+  return pendingConnection;
 }
 
 export async function disconnectDB() {
+  pendingConnection = null;
   await mongoose.disconnect();
 }
