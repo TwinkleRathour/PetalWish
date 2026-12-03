@@ -1,0 +1,5 @@
+node_modules/
+server/uploads/
+server/tests/
+run_server.bat
+.vscode/
