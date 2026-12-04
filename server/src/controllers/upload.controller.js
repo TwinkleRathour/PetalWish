@@ -15,7 +15,7 @@ export async function listMyUploads(req, res) {
   const page = paginate(req.valid.query);
 
   const [uploads, total] = await Promise.all([
-    Upload.find(filter).sort({ createdAt: -1, _id: 1 }).skip(page.skip).limit(page.limit),
+    Upload.find(filter).sort({ createdAt: -1, _id: 1 }).skip(page.skip).limit(page.limit).lean(),
     Upload.countDocuments(filter)
   ]);
   sendSuccess(res, uploads.map((u) => serializeUpload(req, u)), { meta: paginationMeta(page, total) });

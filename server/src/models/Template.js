@@ -55,6 +55,7 @@ const templateSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+templateSchema.index({ isPublished: 1, sortOrder: 1, createdAt: -1 });
 templateSchema.index({ category: 1, style: 1, color: 1, orientation: 1 });
 templateSchema.index({ title: 'text', tags: 'text', description: 'text' });
 

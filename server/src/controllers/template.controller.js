@@ -1,5 +1,5 @@
 import { Template, Favorite } from '../models/index.js';
-import { sendSuccess, paginate, paginationMeta, escapeRegex } from '../utils/response.js';
+import { sendSuccess, paginate, paginationMeta, escapeRegex, serializeLean } from '../utils/response.js';
 import { findTemplateOr404 } from '../services/template.service.js';
 import { ApiError } from '../utils/ApiError.js';
 import { recordUpload, uploadUrl, deleteUploadsWhere } from '../services/upload.service.js';
@@ -22,7 +22,7 @@ function isAdmin(req) {
  *   isOwned    – free, or a premium template the user has purchased (false = show a lock)
  */
 async function withUserFlags(req, templates) {
-  const json = templates.map((t) => t.toJSON());
+  const json = templates.map((t) => (typeof t.toJSON === 'function' ? t.toJSON() : serializeLean(t)));
   if (!req.user) return json.map((t) => ({ ...t, isFavorite: false, isOwned: !t.isPremium }));
   if (!json.length) return json;
 
@@ -55,7 +55,7 @@ export async function listTemplates(req, res) {
   const page = paginate(req.valid.query);
   const projection = includeElements ? {} : { elements: 0 };
   const [templates, total] = await Promise.all([
-    Template.find(filter, projection).sort(SORTS[sort]).skip(page.skip).limit(page.limit),
+    Template.find(filter, projection).sort(SORTS[sort]).skip(page.skip).limit(page.limit).lean(),
     Template.countDocuments(filter)
   ]);
 

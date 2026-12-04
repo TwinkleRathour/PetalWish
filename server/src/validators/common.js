@@ -31,7 +31,7 @@ export const background = z
     value: z.string().max(4096).optional(),
     color1: hexOrCssColor.optional(),
     color2: hexOrCssColor.optional(),
-    angle: z.number().optional()
+    angle: z.number().finite().optional()
   })
   .loose();
 

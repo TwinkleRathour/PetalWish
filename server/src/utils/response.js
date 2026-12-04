@@ -18,3 +18,10 @@ export function paginationMeta({ page, limit }, total) {
 export function escapeRegex(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
+
+/** Normalizes a `.lean()` Mongoose document to match the schema's `toJSON` output. */
+export function serializeLean(doc) {
+  if (!doc || typeof doc !== 'object') return doc;
+  const { _id, __v, ...rest } = doc;
+  return _id !== undefined ? { id: _id.toString(), ...rest } : rest;
+}

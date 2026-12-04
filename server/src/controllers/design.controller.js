@@ -1,6 +1,6 @@
 import { Design, Template } from '../models/index.js';
 import { ApiError } from '../utils/ApiError.js';
-import { sendSuccess, paginate, paginationMeta, escapeRegex } from '../utils/response.js';
+import { sendSuccess, paginate, paginationMeta, escapeRegex, serializeLean } from '../utils/response.js';
 import { findTemplateOr404 } from '../services/template.service.js';
 import { recordUpload, uploadUrl, deleteUploadsWhere } from '../services/upload.service.js';
 
@@ -26,11 +26,11 @@ export async function listDesigns(req, res) {
   const page = paginate(req.valid.query);
   const [designs, total] = await Promise.all([
     // Listings skip the heavy canvas data; fetch a single design to edit it
-    Design.find(filter, { elements: 0, surfaces: 0 }).sort(SORTS[sort]).skip(page.skip).limit(page.limit),
+    Design.find(filter, { elements: 0, surfaces: 0 }).sort(SORTS[sort]).skip(page.skip).limit(page.limit).lean(),
     Design.countDocuments(filter)
   ]);
 
-  sendSuccess(res, designs, { meta: paginationMeta(page, total) });
+  sendSuccess(res, designs.map(serializeLean), { meta: paginationMeta(page, total) });
 }
 
 export async function getDesign(req, res) {
@@ -88,6 +88,7 @@ export async function duplicateDesign(req, res) {
   const source = await findOwnDesign(req);
   const copy = source.toObject();
   delete copy._id;
+  delete copy.__v;
   delete copy.createdAt;
   delete copy.updatedAt;
   // An uploaded thumbnail file belongs to the original and is deleted with it

@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import { Favorite, Template } from '../models/index.js';
-import { sendSuccess, paginate, paginationMeta } from '../utils/response.js';
+import { sendSuccess, paginate, paginationMeta, serializeLean } from '../utils/response.js';
 import { findTemplateOr404 } from '../services/template.service.js';
 
 export async function listFavorites(req, res) {
@@ -12,13 +12,14 @@ export async function listFavorites(req, res) {
       .sort({ createdAt: -1, _id: 1 })
       .skip(page.skip)
       .limit(page.limit)
-      .populate({ path: 'template', match: { isPublished: true } }),
+      .populate({ path: 'template', match: { isPublished: true } })
+      .lean(),
     Favorite.countDocuments(filter)
   ]);
 
   const data = favorites
     .filter((f) => f.template) // template may have been unpublished
-    .map((f) => ({ ...f.template.toJSON(), isFavorite: true, favoritedAt: f.createdAt }));
+    .map((f) => ({ ...serializeLean(f.template), isFavorite: true, favoritedAt: f.createdAt }));
 
   sendSuccess(res, data, { meta: paginationMeta(page, total) });
 }
@@ -63,12 +64,15 @@ export async function removeFavorite(req, res) {
 export async function syncFavorites(req, res) {
   const keys = [...new Set(req.body.templateIds)];
   const ids = keys.filter((k) => /^[a-f\d]{24}$/i.test(k) && mongoose.isValidObjectId(k));
-  const slugs = keys.filter((k) => !ids.includes(k)).map((k) => k.toLowerCase());
+  const idSet = new Set(ids);
+  const slugs = keys.filter((k) => !idSet.has(k)).map((k) => k.toLowerCase());
 
   const templates = await Template.find({
     isPublished: true,
     $or: [{ _id: { $in: ids } }, { slug: { $in: slugs } }]
-  }).select('_id');
+  })
+    .select('_id')
+    .lean();
 
   let added = 0;
   if (templates.length) {

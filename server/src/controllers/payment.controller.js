@@ -1,9 +1,15 @@
 import { Payment } from '../models/index.js';
 import { ApiError } from '../utils/ApiError.js';
-import { sendSuccess, paginate, paginationMeta } from '../utils/response.js';
+import { sendSuccess, paginate, paginationMeta, serializeLean } from '../utils/response.js';
 
 // Raw Razorpay payloads are kept for auditing but are not sent to the browser
 const PUBLIC_PROJECTION = { 'events.payload': 0 };
+
+function serializePayment(doc) {
+  const obj = serializeLean(doc);
+  if (typeof obj.amount === 'number') obj.amountInRupees = obj.amount / 100;
+  return obj;
+}
 
 async function summarize(match) {
   const rows = await Payment.aggregate([
@@ -25,10 +31,10 @@ export async function listMyPayments(req, res) {
   const page = paginate(req.valid.query);
 
   const [payments, total] = await Promise.all([
-    Payment.find(filter, PUBLIC_PROJECTION).sort({ createdAt: -1, _id: 1 }).skip(page.skip).limit(page.limit),
+    Payment.find(filter, PUBLIC_PROJECTION).sort({ createdAt: -1, _id: 1 }).skip(page.skip).limit(page.limit).lean(),
     Payment.countDocuments(filter)
   ]);
-  sendSuccess(res, payments, { meta: paginationMeta(page, total) });
+  sendSuccess(res, payments.map(serializePayment), { meta: paginationMeta(page, total) });
 }
 
 export async function getMyPaymentSummary(req, res) {
@@ -59,9 +65,9 @@ export async function adminListPayments(req, res) {
   const page = paginate(req.valid.query);
 
   const [payments, total, summary] = await Promise.all([
-    Payment.find(filter).sort({ createdAt: -1, _id: 1 }).skip(page.skip).limit(page.limit).populate('userId', 'name email'),
+    Payment.find(filter).sort({ createdAt: -1, _id: 1 }).skip(page.skip).limit(page.limit).populate('userId', 'name email').lean(),
     Payment.countDocuments(filter),
     summarize(filter)
   ]);
-  sendSuccess(res, payments, { meta: { ...paginationMeta(page, total), summary } });
+  sendSuccess(res, payments.map(serializePayment), { meta: { ...paginationMeta(page, total), summary } });
 }

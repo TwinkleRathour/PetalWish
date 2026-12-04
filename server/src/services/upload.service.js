@@ -2,6 +2,7 @@ import path from 'node:path';
 import { Upload } from '../models/index.js';
 import { env } from '../config/env.js';
 import { UPLOAD_ROOT, UPLOAD_KINDS, removeFileQuietly } from '../middleware/upload.js';
+import { serializeLean } from '../utils/response.js';
 
 /** Base URL for links to uploaded files: PUBLIC_URL, or the host the request came in on. */
 export function publicBaseUrl(req) {
@@ -14,7 +15,8 @@ export function uploadUrl(req, upload) {
 }
 
 export function serializeUpload(req, upload) {
-  return { ...upload.toJSON(), url: uploadUrl(req, upload) };
+  const data = typeof upload.toJSON === 'function' ? upload.toJSON() : serializeLean(upload);
+  return { ...data, url: uploadUrl(req, upload) };
 }
 
 /** Saves the Upload document for the file multer just stored in req.file. */

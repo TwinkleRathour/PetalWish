@@ -7,8 +7,13 @@ export const listPaymentsQuery = z.object({
   ...pagination
 });
 
-export const adminListPaymentsQuery = listPaymentsQuery.extend({
-  userId: objectId.optional(),
-  from: z.coerce.date().optional(),
-  to: z.coerce.date().optional()
-});
+export const adminListPaymentsQuery = listPaymentsQuery
+  .extend({
+    userId: objectId.optional(),
+    from: z.coerce.date().optional(),
+    to: z.coerce.date().optional()
+  })
+  .refine((v) => !(v.from && v.to && v.from > v.to), {
+    message: '`from` date must not be after `to` date',
+    path: ['from']
+  });

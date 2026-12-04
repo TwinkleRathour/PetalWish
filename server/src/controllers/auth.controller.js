@@ -7,12 +7,15 @@ import { recordUpload, uploadUrl, deleteUploadsWhere } from '../services/upload.
 export async function register(req, res) {
   const { name, email, password } = req.body;
 
-  if (await User.exists({ email })) {
-    throw ApiError.conflict('An account with this email already exists', { code: 'EMAIL_TAKEN' });
+  try {
+    const user = await User.create({ name, email, password, lastLoginAt: new Date() });
+    sendSuccess(res, buildAuthPayload(user), { status: 201 });
+  } catch (err) {
+    if (err?.code === 11000) {
+      throw ApiError.conflict('An account with this email already exists', { code: 'EMAIL_TAKEN' });
+    }
+    throw err;
   }
-
-  const user = await User.create({ name, email, password, lastLoginAt: new Date() });
-  sendSuccess(res, buildAuthPayload(user), { status: 201 });
 }
 
 export async function login(req, res) {
@@ -45,7 +48,7 @@ export async function changePassword(req, res) {
   const { currentPassword, newPassword } = req.body;
   const user = await User.findById(req.user._id).select('+password +tokenVersion');
 
-  if (!(await user.comparePassword(currentPassword))) {
+  if (!user || !(await user.comparePassword(currentPassword))) {
     throw ApiError.badRequest('Current password is incorrect', {
       code: 'INVALID_PASSWORD',
       details: [{ location: 'body', field: 'currentPassword', message: 'Current password is incorrect' }]
