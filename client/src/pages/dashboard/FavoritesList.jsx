@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import TemplateGrid from '../../components/templates/TemplateGrid.jsx';
 import { useTemplates } from '../../context/TemplatesContext.jsx';
@@ -8,12 +9,12 @@ import { useOpenEditor } from '../../hooks/useOpenEditor.js';
 // Reuses TemplateGrid / TemplateCard from the Explore page with a different list of templates
 export default function FavoritesList() {
   const { templates } = useTemplates();
-  const { favorites, toggleFavorite } = useFavorites();
+  const { favorites, isFavorite, toggleFavorite } = useFavorites();
   const { openPreview } = useUI();
   const { openTemplate } = useOpenEditor();
   const navigate = useNavigate();
 
-  const favoriteTemplates = templates.filter((t) => favorites.includes(t.id));
+  const favoriteTemplates = useMemo(() => templates.filter((t) => isFavorite(t.id)), [templates, isFavorite]);
 
   if (favoriteTemplates.length === 0) {
     return (

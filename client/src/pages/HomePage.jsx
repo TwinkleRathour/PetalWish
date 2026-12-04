@@ -79,7 +79,8 @@ export default function HomePage() {
   // useEffect with cleanup: listen to scrolling only while the home page is shown
   useEffect(() => {
     const onScroll = () => setHeroScrolled(window.scrollY > 50);
-    window.addEventListener('scroll', onScroll);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import CanvasElement from './CanvasElement.jsx';
 import { backgroundStyle } from '../../utils/format.js';
 
@@ -7,7 +7,7 @@ import { backgroundStyle } from '../../utils/format.js';
  * useRef gives us the container's DOM node, useEffect + ResizeObserver keep the scale right
  * when the window is resized.
  */
-export default function CardThumbnail({ bg, elements = [] }) {
+const CardThumbnail = memo(function CardThumbnail({ bg, elements = [] }) {
   const containerRef = useRef(null);
   const [scale, setScale] = useState(1);
 
@@ -30,4 +30,6 @@ export default function CardThumbnail({ bg, elements = [] }) {
       </div>
     </div>
   );
-}
+});
+
+export default CardThumbnail;

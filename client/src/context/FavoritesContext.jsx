@@ -63,7 +63,9 @@ export function FavoritesProvider({ children }) {
     [isSignedIn, showToast]
   );
 
-  const isFavorite = useCallback((id) => favorites.includes(id), [favorites]);
+  const favoriteSet = useMemo(() => new Set(favorites), [favorites]);
+
+  const isFavorite = useCallback((id) => favoriteSet.has(id), [favoriteSet]);
 
   const value = useMemo(() => ({ favorites, isFavorite, toggleFavorite }), [favorites, isFavorite, toggleFavorite]);
   return <FavoritesContext.Provider value={value}>{children}</FavoritesContext.Provider>;

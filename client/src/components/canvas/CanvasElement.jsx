@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { renderSvgElement } from '../../utils/shapes.js';
 
 /*
@@ -40,7 +41,7 @@ export function ElementContent({ el, units = 'px', fill = false }) {
 }
 
 /** Positioned wrapper used by thumbnails and the preview card (not interactive). */
-export default function CanvasElement({ el, units = 'px' }) {
+const CanvasElement = memo(function CanvasElement({ el, units = 'px' }) {
   const position =
     units === 'percent'
       ? { left: `${el.x / 5}%`, top: `${el.y / 7}%`, width: `${el.width / 5}%`, height: `${el.height / 7}%` }
@@ -54,4 +55,6 @@ export default function CanvasElement({ el, units = 'px' }) {
       <ElementContent el={el} units={units} />
     </div>
   );
-}
+});
+
+export default CanvasElement;

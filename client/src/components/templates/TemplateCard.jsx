@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import CardThumbnail from '../canvas/CardThumbnail.jsx';
 import FavoriteButton from './FavoriteButton.jsx';
 
@@ -13,7 +14,7 @@ function PremiumPill({ template }) {
  * Reusable card: the same component is used on the Explore page and in Dashboard → Favorites.
  * Everything it shows and does comes in through props.
  */
-export default function TemplateCard({ template, isFavorite, onToggleFavorite, onOpen, onUse }) {
+const TemplateCard = memo(function TemplateCard({ template, isFavorite, onToggleFavorite, onOpen, onUse }) {
   return (
     <div className="template-card" data-category={template.category} onClick={() => onOpen(template)}>
       <div className="card-preview-wrap">
@@ -43,4 +44,6 @@ export default function TemplateCard({ template, isFavorite, onToggleFavorite, o
       </div>
     </div>
   );
-}
+});
+
+export default TemplateCard;

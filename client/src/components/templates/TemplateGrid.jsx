@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import TemplateCard from './TemplateCard.jsx';
 
 /**
@@ -8,13 +9,15 @@ import TemplateCard from './TemplateCard.jsx';
  * TemplateCard (and from there to FavoriteButton).
  */
 export default function TemplateGrid({ templates, favorites, onToggleFavorite, onOpen, onUse, id }) {
+  const favSet = useMemo(() => (favorites instanceof Set ? favorites : new Set(favorites)), [favorites]);
+
   return (
     <div className="template-grid" id={id}>
       {templates.map((template) => (
         <TemplateCard
           key={template.id}
           template={template}
-          isFavorite={favorites.includes(template.id)}
+          isFavorite={favSet.has(template.id)}
           onToggleFavorite={onToggleFavorite}
           onOpen={onOpen}
           onUse={onUse}
