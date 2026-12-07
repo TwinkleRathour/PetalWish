@@ -211,6 +211,21 @@ Possible future improvements include:
 
 ---
 
+## ▲ Deploying to Vercel
+
+The repository includes `vercel.json` and `api/index.js` so both the Vite React frontend (`client/dist`) and the Express API (`/api/*`) can be deployed together on Vercel:
+
+1. Import the repository in Vercel (leave the **Root Directory** at the repository root).
+2. Add the following **Environment Variables** in Vercel Project Settings:
+   * `NODE_ENV=production`
+   * `MONGODB_URI` — your MongoDB Atlas connection string
+   * `JWT_SECRET` — a random secret (at least 32 characters)
+   * `CLIENT_ORIGIN` — your deployed Vercel URL (e.g. `https://petalwish.vercel.app`)
+   * `AUTO_SEED_TEMPLATES=true`
+3. Deploy — Vercel will install both packages, build `client/dist`, and route `/api/*` requests to `api/index.js`.
+
+---
+
 ## 📄 License
 
 This project is intended for educational and project-development purposes.
