@@ -2,6 +2,8 @@
 
 ### Cards That Connect 💌
 
+🌐 **Live Deployment:** https://petalwish-delta.vercel.app/
+
 PetalWish is a beautiful and interactive **greeting card and invitation-making website** designed to help users create personalized cards for birthdays, weddings, baby showers, parties, and other special occasions.
 
 The website provides a collection of professionally designed templates that users can explore, customize, save as favorites, and use to create memorable digital invitations and greeting cards.
@@ -212,6 +214,8 @@ Possible future improvements include:
 ---
 
 ## ▲ Deploying to Vercel
+
+**Live URL:** https://petalwish-delta.vercel.app/
 
 The repository includes `vercel.json` and `api/index.js` so both the Vite React frontend (`client/dist`) and the Express API (`/api/*`) can be deployed together on Vercel:
 

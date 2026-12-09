@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "homepage": "https://petalwish-delta.vercel.app",
   "description": "PetalWish — Greeting card and invitation maker (React + Express + MongoDB)",
   "scripts": {
     "install:client": "npm --prefix client install",
