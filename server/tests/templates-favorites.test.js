@@ -39,6 +39,20 @@ describe('templates', () => {
     assert.equal(regexy.body.data.length, 0);
   });
 
+  test('sorts templates alphabetically by title', async () => {
+    const res = await api.get('/api/templates?sort=title&limit=50');
+
+    assert.equal(res.status, 200);
+
+    const titles = res.body.data.map((template) => template.title);
+    const sortedTitles = [...titles].sort((a, b) =>
+      a.localeCompare(b)
+    );
+
+    assert.deepEqual(titles, sortedTitles);
+  });
+
+
   test('paginates and can omit elements', async () => {
     const res = await api.get('/api/templates?limit=5&page=2&includeElements=false');
     assert.equal(res.body.data.length, 5);
